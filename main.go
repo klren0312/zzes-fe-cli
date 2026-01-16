@@ -161,10 +161,43 @@ func createProject(projectName string) {
 
 	fmt.Printf("\n✅ 项目创建成功: %s\n", projectName)
 	fmt.Printf("📁 目录: %s\n", projectName)
-	fmt.Println("\n下一步操作:")
+	
+	// 选择依赖安装方式
+	fmt.Println("\n请选择依赖安装方式:")
+	installOptions := []string{"npm", "yarn", "pnpm"}
+	var selectedInstaller string
+	installPrompt := &survey.Select{
+		Message: "选择一个包管理器:",
+		Options: installOptions,
+		Default: installOptions[0],
+	}
+	
+	// 获取用户选择
+	err = survey.AskOne(installPrompt, &selectedInstaller)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "错误: %v\n", err)
+		os.Exit(1)
+	}
+	
+	// 执行依赖安装
+	fmt.Printf("\n正在使用 %s 安装依赖...\n", selectedInstaller)
+	installCmd := exec.Command(selectedInstaller, "install")
+	installCmd.Dir = projectName
+	installCmd.Stdout = os.Stdout
+	installCmd.Stderr = os.Stderr
+	
+	if err := installCmd.Run(); err != nil {
+		fmt.Fprintf(os.Stderr, "依赖安装失败: %v\n", err)
+		fmt.Println("\n您可以手动执行以下命令安装依赖:")
+		fmt.Printf("  cd %s\n", projectName)
+		fmt.Printf("  %s install\n", selectedInstaller)
+		os.Exit(1)
+	}
+	
+	fmt.Printf("\n✅ 依赖安装成功\n")
+	fmt.Println("\n项目已准备就绪! 您可以执行以下命令启动项目:")
 	fmt.Printf("  cd %s\n", projectName)
-	fmt.Println("  npm install")
-	fmt.Println("  npm run dev")
+	fmt.Printf("  %s run dev\n", selectedInstaller)
 }
 
 func getTemplateList() []Template {
