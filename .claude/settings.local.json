@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go build:*)",
+      "Bash(./zzes-fe.exe --help)",
+      "Bash(./zzes-fe.exe list:*)",
+      "Bash(./zzes-fe.exe add:*)",
+      "Bash(./zzes-fe.exe remove:*)"
+    ]
+  }
+}
